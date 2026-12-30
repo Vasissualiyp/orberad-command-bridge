@@ -8,14 +8,14 @@ import threading
 from dataclasses import dataclass
 from typing import Any
 
-from agentctl_core.kernel.clock import Clock, SystemClock
-from agentctl_core.web.http import HttpError
+from orberad.kernel.clock import Clock, SystemClock
+from orberad.web.http import HttpError
 
 from ..client import Client
 from ..convstate import Conversations
 from ..errors import Error
 
-_LOG = logging.getLogger("actl_command_bridge")
+_LOG = logging.getLogger("orberad_command_bridge")
 
 
 @dataclass

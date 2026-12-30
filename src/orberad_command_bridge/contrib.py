@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.contrib import RateCategory, SettingsSchema
+from orberad.kernel.contrib import RateCategory, SettingsSchema
 
 from .audit import AuditLog
 from .client import Client

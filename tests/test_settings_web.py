@@ -10,16 +10,16 @@ import time
 from pathlib import Path
 
 import pytest
-from agentctl_core.testing import plugins, web
+from orberad.testing import plugins, web
 
-from actl_command_bridge.testing import fake_command
+from orberad_command_bridge.testing import fake_command
 
 TREE = Path(__file__).resolve().parent.parent
 # Shown read-only; the others are in no schema, so the page cannot even name them.
 SHOWN = {"allow_agents", "web"}
 FILE_ONLY = {
     "command": ["/bin/false"],
-    "env": {"ACTL_FAKE_BRIDGE_HIDE": "ask"},
+    "env": {"ORBERAD_FAKE_BRIDGE_HIDE": "ask"},
     "env_pass": ["CB_PROBE"],
     "allow_agents": True,
     "web": False,
@@ -58,7 +58,7 @@ def home(isolated, fake_bridge, tmp_path):
 
 def serve(home, paired=None):
     """A real server and a paired client; `paired` is one that an earlier server paired."""
-    server = web.ServerProcess(env={"ACTL_HOME": str(home), "CB_PROBE": "leaked"})
+    server = web.ServerProcess(env={"ORBERAD_HOME": str(home), "CB_PROBE": "leaked"})
     if paired is None:
         return server, web.pair(server.url, server.pair_link)
     session = web.HttpSession(server.url)
@@ -135,8 +135,8 @@ def test_a_hand_written_settings_file_changes_none(home):
     with server:
         unchanged(session, probe)
     agent = subprocess.run(
-        [sys.executable, "-P", "-m", "agentctl_core", "ask", "hi"],
-        env={**os.environ, "ACTL_HOME": str(directory), "ACTL_AGENT": "claude-abc"},
+        [sys.executable, "-P", "-m", "orberad", "ask", "hi"],
+        env={**os.environ, "ORBERAD_HOME": str(directory), "ORBERAD_AGENT": "claude-abc"},
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,

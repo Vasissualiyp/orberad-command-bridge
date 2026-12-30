@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from actl_command_bridge.client import Client
+    from orberad_command_bridge.client import Client
 
 FAKE_PROGRAM = Path(__file__).with_name("fake_program.py")
 
@@ -78,14 +78,14 @@ class FakeBridge:
         found = [os.path.abspath(p or ".") for p in sys.path]
         paths = dict.fromkeys([*(p for p in found if os.path.exists(p)), *self._paths])
         values = {
-            "ACTL_FAKE_BRIDGE_AREAS": ",".join(f"{k}={v}" for k, v in self._areas.items()),
-            "ACTL_FAKE_BRIDGE_MODES": ",".join(f"{k}={v}" for k, v in self._modes.items()),
-            "ACTL_FAKE_BRIDGE_CONTRACT": self._contract,
-            "ACTL_FAKE_BRIDGE_HIDE": ",".join(self._hidden),
+            "ORBERAD_FAKE_BRIDGE_AREAS": ",".join(f"{k}={v}" for k, v in self._areas.items()),
+            "ORBERAD_FAKE_BRIDGE_MODES": ",".join(f"{k}={v}" for k, v in self._modes.items()),
+            "ORBERAD_FAKE_BRIDGE_CONTRACT": self._contract,
+            "ORBERAD_FAKE_BRIDGE_HIDE": ",".join(self._hidden),
         }
         fixed = {
-            "ACTL_FAKE_BRIDGE_STATE": str(self.state_dir),
-            "ACTL_FAKE_BRIDGE_LOG": str(self.log_path),
+            "ORBERAD_FAKE_BRIDGE_STATE": str(self.state_dir),
+            "ORBERAD_FAKE_BRIDGE_LOG": str(self.log_path),
             "PYTHONPATH": os.pathsep.join(paths),
         }
         self.env.clear()
@@ -117,9 +117,9 @@ class FakeBridge:
         ]
         return "\n".join(lines) + "\n"
 
-    def write_config(self, actl_home: Path) -> Path:
+    def write_config(self, orberad_home: Path) -> Path:
         """Append config_toml() to <home>/config/config.toml."""
-        path = Path(actl_home) / "config" / "config.toml"
+        path = Path(orberad_home) / "config" / "config.toml"
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as file:
             file.write("\n" + self.config_toml())
@@ -127,11 +127,11 @@ class FakeBridge:
 
     def client(self, **overrides: Any) -> Client:
         """A configured Client. Overrides: timeouts (merged), clock and the max_* limits."""
-        from agentctl_core.kernel.clock import SystemClock
+        from orberad.kernel.clock import SystemClock
 
-        from actl_command_bridge.audit import AuditLog
-        from actl_command_bridge.client import Client
-        from actl_command_bridge.settings import DEFAULT_TIMEOUTS, BridgeConfig
+        from orberad_command_bridge.audit import AuditLog
+        from orberad_command_bridge.client import Client
+        from orberad_command_bridge.settings import DEFAULT_TIMEOUTS, BridgeConfig
 
         unknown = set(overrides) - {"timeouts", "clock", *_LIMITS}
         if unknown:

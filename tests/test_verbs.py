@@ -1,7 +1,7 @@
 import pytest
 
-from actl_command_bridge import verbs
-from actl_command_bridge.errors import Error
+from orberad_command_bridge import verbs
+from orberad_command_bridge.errors import Error
 
 
 @pytest.mark.parametrize(

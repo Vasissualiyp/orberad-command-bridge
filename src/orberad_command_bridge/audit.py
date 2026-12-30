@@ -6,9 +6,9 @@ import json
 import os
 from pathlib import Path
 
-from agentctl_core.kernel import text
-from agentctl_core.kernel.clock import Clock, iso
-from agentctl_core.kernel.store import ensure_dir
+from orberad.kernel import text
+from orberad.kernel.clock import Clock, iso
+from orberad.kernel.store import ensure_dir
 
 
 class AuditLog:

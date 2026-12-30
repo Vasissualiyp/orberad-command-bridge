@@ -1,4 +1,4 @@
-from actl_command_bridge.terminal import complete
+from orberad_command_bridge.terminal import complete
 
 COMPLETION = {
     "commands": [

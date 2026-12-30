@@ -1,6 +1,6 @@
 """A stand-in for the person's program: `python fake_program.py <verb>`, request on stdin.
 
-Behaviour comes from ACTL_FAKE_BRIDGE_* variables. It runs as a plain script and imports
+Behaviour comes from ORBERAD_FAKE_BRIDGE_* variables. It runs as a plain script and imports
 nothing of the bridge.
 """
 
@@ -37,7 +37,7 @@ class Refused(Exception):
 
 def setting(name: str) -> str:
     """The live file FakeBridge writes wins over the environment."""
-    state = os.environ.get("ACTL_FAKE_BRIDGE_STATE")
+    state = os.environ.get("ORBERAD_FAKE_BRIDGE_STATE")
     if state:
         with contextlib.suppress(OSError, ValueError):
             live = json.loads((Path(state) / "live.json").read_text())
@@ -52,7 +52,7 @@ def pairs(name: str) -> dict[str, str]:
 
 
 def state_dir() -> Path:
-    path = Path(os.environ.get("ACTL_FAKE_BRIDGE_STATE") or "fake-bridge-state")
+    path = Path(os.environ.get("ORBERAD_FAKE_BRIDGE_STATE") or "fake-bridge-state")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -126,9 +126,9 @@ def area_call(target: str, verb: str, request: dict, upload: bytes | None):
 
 
 def describe(contract: str) -> dict:
-    hidden = setting("ACTL_FAKE_BRIDGE_HIDE").split(",")
+    hidden = setting("ORBERAD_FAKE_BRIDGE_HIDE").split(",")
     verbs = {k: v for k, v in BUILTIN.items() if k not in hidden}
-    areas = pairs("ACTL_FAKE_BRIDGE_AREAS")
+    areas = pairs("ORBERAD_FAKE_BRIDGE_AREAS")
     for area, target in areas.items():
         verbs.update({f"{area}.{verb}": entry for verb, entry in area_verbs(target).items()})
     commands = [{"name": n, "summary": s, "aliases": [], "args": None} for n, s in COMMANDS]
@@ -216,12 +216,12 @@ def status(request: dict) -> dict:
 def answer_for(verb: str, request: dict, upload: bytes | None, contract: str):
     if verb == "describe":
         return describe(contract)
-    hidden = setting("ACTL_FAKE_BRIDGE_HIDE").split(",")
+    hidden = setting("ORBERAD_FAKE_BRIDGE_HIDE").split(",")
     built_in = {"ask": ask, "complete": complete, "submit": submit, "status": status}
     if verb in built_in and verb not in hidden:
         return built_in[verb](request)
     area, _, name = verb.partition(".")
-    target = pairs("ACTL_FAKE_BRIDGE_AREAS").get(area)
+    target = pairs("ORBERAD_FAKE_BRIDGE_AREAS").get(area)
     entry = area_verbs(target).get(name) if target else None
     if entry is None:
         raise Refused("unsupported", f"unknown verb {verb}")
@@ -275,7 +275,7 @@ def spawn_child_and_hang() -> None:
 
 def act(mode: str, verb: str, request: dict, upload: bytes | None) -> int:
     name, _, value = mode.partition(":")
-    contract = setting("ACTL_FAKE_BRIDGE_CONTRACT") or "1.0"
+    contract = setting("ORBERAD_FAKE_BRIDGE_CONTRACT") or "1.0"
     if name == "fail":
         emit({"ok": False, "kind": value, "error": f"fake {value}"})
         return EXIT.get(value, 1)
@@ -307,7 +307,7 @@ def main() -> int:
     upload = None
     if "bytes" in request:
         upload = sys.stdin.buffer.read(request["bytes"])
-    log = os.environ.get("ACTL_FAKE_BRIDGE_LOG")
+    log = os.environ.get("ORBERAD_FAKE_BRIDGE_LOG")
     if log:
         line = {
             "verb": verb,
@@ -317,7 +317,7 @@ def main() -> int:
         }
         with open(log, "a", encoding="utf-8") as file:
             file.write(json.dumps(line) + "\n")
-    modes = pairs("ACTL_FAKE_BRIDGE_MODES")
+    modes = pairs("ORBERAD_FAKE_BRIDGE_MODES")
     return act(modes.get(verb) or modes.get("*") or "ok", verb, request, upload)
 
 

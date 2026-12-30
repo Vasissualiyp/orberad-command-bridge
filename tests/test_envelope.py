@@ -1,7 +1,7 @@
 import pytest
 
-from actl_command_bridge import envelope
-from actl_command_bridge.errors import Error
+from orberad_command_bridge import envelope
+from orberad_command_bridge.errors import Error
 
 
 def interpret(answer, code, *, stderr="", argv0="my-assistant"):
@@ -126,7 +126,7 @@ def test_describe_wrong_contract(contract):
     with pytest.raises(Error) as found:
         envelope.check_describe({"contract": contract, "verbs": {}})
     assert found.value.kind == "unavailable"
-    assert "this agentctl speaks 1" in found.value.message
+    assert "this Orberad speaks 1" in found.value.message
 
 
 def test_describe_without_verbs():

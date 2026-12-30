@@ -6,7 +6,7 @@ import contextlib
 import os
 import shlex
 
-from agentctl_core.kernel import redact, text
+from orberad.kernel import redact, text
 
 from .. import __version__, envelope
 from ..client import Client
@@ -125,7 +125,7 @@ def _bad_describe(found: dict, error: Error) -> None:
     if error.message.startswith("speaks contract"):
         spoken = error.message.split(",")[0].removeprefix("speaks contract ")
         said = f"The program speaks contract {spoken}."
-        _problem(found, "version", said, "Update it or agentctl.")
+        _problem(found, "version", said, "Update it or Orberad.")
     elif error.message == "describe has no verbs":
         _problem(found, "garbage", "describe answered without `verbs`.", _CONTRACT_HINT)
     else:
@@ -145,7 +145,7 @@ def _report(found: dict, client: Client, described: dict, *, ask: bool, refresh:
         with contextlib.suppress(Error):
             client.describe(refresh=True)
     if "ask" not in described["verbs"]:
-        said = "The program does not offer `ask`: `actl ask` and the web entry stay hidden."
+        said = "The program does not offer `ask`: `orberad ask` and the web entry stay hidden."
         _problem(found, "no_ask", said)
     elif ask:
         try:

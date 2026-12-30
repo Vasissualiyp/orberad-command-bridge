@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.contrib import AssetBundle, Policy, Route
-from agentctl_core.kernel.lazy import lazy
+from orberad.kernel.contrib import AssetBundle, Policy, Route
+from orberad.kernel.lazy import lazy
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
-_ROUTES = "actl_command_bridge.web.routes"
+_ROUTES = "orberad_command_bridge.web.routes"
 _BASE = "/api/x/command-bridge"
 
 

@@ -15,7 +15,7 @@ dependencies = []
 
 [system]
 commands = [
-  { name = "fzf", reason = "interactive prompt with completion for actl ask; a plain prompt is used without it", optional = true, check = ["fzf", "--version"] },
+  { name = "fzf", reason = "interactive prompt with completion for orberad ask; a plain prompt is used without it", optional = true, check = ["fzf", "--version"] },
   { name = "less", reason = "pages long answers in the terminal", optional = true },
 ]
 services = [
@@ -36,4 +36,4 @@ programs = [
 ]
 
 [entry]
-python = "actl_command_bridge:contributor"
+python = "orberad_command_bridge:contributor"

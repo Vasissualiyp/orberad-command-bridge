@@ -3,10 +3,10 @@ import os
 import stat
 import threading
 
-from agentctl_core.kernel.clock import FakeClock
+from orberad.kernel.clock import FakeClock
 
-from actl_command_bridge.cache import Cache, Entry
-from actl_command_bridge.errors import Cancelled
+from orberad_command_bridge.cache import Cache, Entry
+from orberad_command_bridge.errors import Cancelled
 
 
 def make(tmp_path, **more):

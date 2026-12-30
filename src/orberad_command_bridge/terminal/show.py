@@ -11,7 +11,7 @@ import sys
 from collections.abc import Iterator
 from typing import Any, TextIO
 
-from agentctl_core.kernel import clock, text
+from orberad.kernel import clock, text
 
 from ..errors import NOT_CONFIGURED_HINT, Error
 
@@ -141,11 +141,11 @@ def explain(error: Error, config_file: str = "") -> str:
     """The error in words for the person at the terminal."""
     if error.kind == "not_configured":
         if error.message != NOT_CONFIGURED_HINT:
-            return f"{error.message} (see: actl command-bridge check)"
+            return f"{error.message} (see: orberad command-bridge check)"
         where = config_file or "the config file"
         return (
             "No assistant program is connected. Set [plugins.command-bridge] command in "
-            f"{where}; see: actl command-bridge check"
+            f"{where}; see: orberad command-bridge check"
         )
     if error.kind == "unsupported":
         return "your assistant does not offer this"

@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 pytest_plugins = [
-    "agentctl_core.testing.isolation",
-    "actl_command_bridge.testing.pytest_plugin",
+    "orberad.testing.isolation",
+    "orberad_command_bridge.testing.pytest_plugin",
 ]
 
 

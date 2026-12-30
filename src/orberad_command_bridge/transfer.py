@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import BinaryIO
 
-from agentctl_core.kernel import text
+from orberad.kernel import text
 
 from . import envelope
 from .errors import Error

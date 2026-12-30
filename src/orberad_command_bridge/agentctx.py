@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from agentctl_core.kernel import redact, text
+from orberad.kernel import redact, text
 
 CONTEXT_MAX = 4000
 

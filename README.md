@@ -1,58 +1,58 @@
-# actl-command-bridge
+# orberad-command-bridge
 
-Connect one assistant program of your own to agentctl and ask it things from the terminal and the web. A
-plugin of [agentctl-core](https://github.com/Vasissualiyp/agentctl-core).
+Connect one assistant program of your own to Orberad and ask it things from the terminal and the web. A
+plugin of [Orberad](https://github.com/Vasissualiyp/orberad).
 
 ![The web: asking the assistant why an agent is waiting, over that agent's conversation](docs/screenshots/sheet-desktop.png)
 
 ## What it does
 
 You have a program that can answer questions: an assistant, a script, a wrapper around services you already
-run. agentctl starts it as a process, writes one JSON request to its stdin and reads one JSON answer from its
-stdout; [docs/contract.md](docs/contract.md) is the whole interface. You then get `actl ask` in the terminal,
+run. Orberad starts it as a process, writes one JSON request to its stdin and reads one JSON answer from its
+stdout; [docs/contract.md](docs/contract.md) is the whole interface. You then get `orberad ask` in the terminal,
 an "ask" sheet on the web, and other plugins can reach the program through this one.
 
 ![The same sheet on a phone](docs/screenshots/sheet-phone.png)
 
 ## What you need
 
-- agentctl-core, interface 1.12 or newer (below 2). No other plugin.
+- Orberad, interface 1.12 or newer (below 2). No other plugin.
 - A program that speaks [the contract](docs/contract.md). `describe` and `ask` are enough to be useful. None
   comes with this plugin; [section 11](docs/contract.md#11-a-minimal-program) is a complete one in twenty lines.
-- Optional: `fzf` (completion in the `actl ask` prompt) and `less` (long answers).
+- Optional: `fzf` (completion in the `orberad ask` prompt) and `less` (long answers).
 
 ## Install
 
-1. Install [agentctl-core](https://github.com/Vasissualiyp/agentctl-core) and check it with `actl doctor`.
+1. Install [Orberad](https://github.com/Vasissualiyp/orberad) and check it with `orberad doctor`.
 2. Add the plugin. It shows what it declares and asks before it installs:
 
    ```
-   actl plugin add https://github.com/Vasissualiyp/actl-command-bridge
+   orberad plugin add https://github.com/Vasissualiyp/orberad-command-bridge
    ```
 
-3. Name your program in `~/.config/agentctl-core/config.toml`:
+3. Name your program in `~/.config/orberad/config.toml`:
 
    ```toml
    [plugins.command-bridge]
    command = ["my-assistant"]
    ```
 
-4. If the web server runs, `actl web restart`.
-5. See that it works: `actl command-bridge check` tries the program and says what is wrong.
+4. If the web server runs, `orberad web restart`.
+5. See that it works: `orberad command-bridge check` tries the program and says what is wrong.
 
 **From a checkout** instead of step 2:
 
 ```toml
 [plugins]
-paths = ["~/src/actl-command-bridge"]
+paths = ["~/src/orberad-command-bridge"]
 ```
 
 **Update, switch off, remove** (restart the web server after each):
 
 ```
-actl plugin update command-bridge
-actl plugin disable command-bridge     # back on: actl plugin enable command-bridge
-actl plugin remove command-bridge      # --purge also deletes its state and settings
+orberad plugin update command-bridge
+orberad plugin disable command-bridge     # back on: orberad plugin enable command-bridge
+orberad plugin remove command-bridge      # --purge also deletes its state and settings
 ```
 
 ## Use it
@@ -60,33 +60,33 @@ actl plugin remove command-bridge      # --purge also deletes its state and sett
 ### In the terminal
 
 ```
-actl ask what is on today          # answers, streamed on a terminal
-actl ask                           # a prompt with completion (fzf when installed)
-git log -5 | actl ask -            # the text from stdin
-actl ask /new                      # forget the conversation
-actl ask --new ...                 # one message in a fresh conversation
-actl ask --agent box1/claude-0a1b why is this stuck    # with a digest of that agent
-actl ask --to coder fix the build  # hand work over, when the program offers `submit`
-actl ask --status [ID]             # what was handed over
+orberad ask what is on today          # answers, streamed on a terminal
+orberad ask                           # a prompt with completion (fzf when installed)
+git log -5 | orberad ask -            # the text from stdin
+orberad ask /new                      # forget the conversation
+orberad ask --new ...                 # one message in a fresh conversation
+orberad ask --agent box1/claude-0a1b why is this stuck    # with a digest of that agent
+orberad ask --to coder fix the build  # hand work over, when the program offers `submit`
+orberad ask --status [ID]             # what was handed over
 ```
 
 Also `--json`, `--no-stream` and `--hold` (wait for Enter before closing). Exit codes: 0 done, 1 the program failed,
 2 wrong usage or nothing configured, 3 refused or not offered, 4 not found, 5 busy, 130 interrupted.
 
 ```
-actl command-bridge check [--ask]  # try the program and say what is wrong
-actl command-bridge call VERB '{"param": 1}' [--write] [--dry-run] [--ttl S] [--timeout S] [-o FILE | --upload FILE]
-actl command-bridge forget         # drop cached answers and remembered conversations
+orberad command-bridge check [--ask]  # try the program and say what is wrong
+orberad command-bridge call VERB '{"param": 1}' [--write] [--dry-run] [--ttl S] [--timeout S] [-o FILE | --upload FILE]
+orberad command-bridge forget         # drop cached answers and remembered conversations
 ```
 
-`actl doctor` shows one line for the connected program.
+`orberad doctor` shows one line for the connected program.
 
 Shorter ways to type it, for your own shell and tmux configuration:
 
 ```sh
-alias ask='actl ask'                        # bash, zsh
-abbr -a ask actl ask                        # fish
-bind-key a display-popup -E "actl ask --hold"   # tmux.conf
+alias ask='orberad ask'                        # bash, zsh
+abbr -a ask orberad ask                        # fish
+bind-key a display-popup -E "orberad ask --hold"   # tmux.conf
 ```
 
 ### On the web
@@ -94,7 +94,7 @@ bind-key a display-popup -E "actl ask --hold"   # tmux.conf
 When a program with `ask` is connected, an owner device gets:
 
 - the palette word `ask` ("Ask the assistant"), which opens a sheet with what you typed after it, not sent yet. On a
-  phone the palette is under More, then Commands (agentctl-core with interface 1.13 or later);
+  phone the palette is under More, then Commands (Orberad with interface 1.13 or later);
 - "Ask about this agent" in the menu of an agent. The server attaches a digest of the agent; the browser never
   receives it.
 
@@ -108,22 +108,22 @@ entry and no banner.
 All under `[plugins.command-bridge]`. "File" means the config files only: the web's saved settings are ignored
 for it.
 
-| Name | Default | Meaning |
-|---|---|---|
-| `command` | `[]` (not configured) | argv prefix of your program. File |
-| `env` | `{}` | extra variables for the program. File |
-| `env_pass` | `[]` | names of agentctl's variables passed through. File |
-| `allow_agents` | `false` | let agents use the program. File |
-| `web` | `true` | the web entries and routes. File |
-| `max_procs` | `4` | runs at once, 1 to 16 |
-| `max_download_mb` | `50` | largest download, 1 to 1024 |
-| `max_upload_mb` | `50` | largest upload, 1 to 1024 |
-| `timeouts.describe` | `10` | seconds, 1 to 3600, like all timeouts |
-| `timeouts.complete` | `3` | completion |
-| `timeouts.read` | `8` | calls that only read |
-| `timeouts.write` | `20` | calls that change something |
-| `timeouts.ask` | `900` | one question |
-| `timeouts.file` | `60` | file transfers |
+| Name                | Default               | Meaning                                           |
+| ------------------- | --------------------- | ------------------------------------------------- |
+| `command`           | `[]` (not configured) | argv prefix of your program. File                 |
+| `env`               | `{}`                  | extra variables for the program. File             |
+| `env_pass`          | `[]`                  | names of Orberad's variables passed through. File |
+| `allow_agents`      | `false`               | let agents use the program. File                  |
+| `web`               | `true`                | the web entries and routes. File                  |
+| `max_procs`         | `4`                   | runs at once, 1 to 16                             |
+| `max_download_mb`   | `50`                  | largest download, 1 to 1024                       |
+| `max_upload_mb`     | `50`                  | largest upload, 1 to 1024                         |
+| `timeouts.describe` | `10`                  | seconds, 1 to 3600, like all timeouts             |
+| `timeouts.complete` | `3`                   | completion                                        |
+| `timeouts.read`     | `8`                   | calls that only read                              |
+| `timeouts.write`    | `20`                  | calls that change something                       |
+| `timeouts.ask`      | `900`                 | one question                                      |
+| `timeouts.file`     | `60`                  | file transfers                                    |
 
 `command` runs a program with your rights, so a signed-in web page must not be able to set it; `env` and
 `allow_agents` change who sees your data. The settings page shows `allow_agents` and `web` read-only and lets you
@@ -141,8 +141,8 @@ configuration.
 
 - **Agents.** An assistant's answer can hold your calendar, mail, documents and tasks. Inside an agent it would land in
   a transcript that goes to a model provider and may be read by other agents, and an agent that read a hostile page
-  could be steered to ask for exactly that. So agents are refused unless you set `allow_agents = true`: `actl ask`,
-  `actl command-bridge call` and `check --ask` end with exit 3, and the completion rows stay empty.
+  could be steered to ask for exactly that. So agents are refused unless you set `allow_agents = true`: `orberad ask`,
+  `orberad command-bridge call` and `check --ask` end with exit 3, and the completion rows stay empty.
 - **The web.** The routes are for owner devices; sending needs a click or a key. The browser gets the reply, actions,
   pending work and warnings of an answer, nothing else the program adds, and never the digest of an agent.
 - **The process.** No shell; the argv is your prefix plus a checked verb; the request goes over stdin. On a time-out or
@@ -164,18 +164,18 @@ program yourself.
 
 ## Development
 
-Python 3.11 or newer and a checkout of agentctl-core. The plugin itself is not installed: the tests
+Python 3.11 or newer and a checkout of orberad. The plugin itself is not installed: the tests
 load it from this directory.
 
 ```sh
 python -m venv .venv && . .venv/bin/activate
-pip install -e "../agentctl-core[dev]"   # pytest, Playwright, ruff
+pip install -e "../orberad[dev]"   # pytest, Playwright, ruff
 playwright install chromium                    # for the browser tests
 
 python -m pytest -q -m "not e2e"
-python -m pytest -q tests/e2e                  # the browser tests; ACTL_SHOTS=DIR keeps the pictures
+python -m pytest -q tests/e2e                  # the browser tests; ORBERAD_SHOTS=DIR keeps the pictures
 ruff format --check . && ruff check .
-actl plugin check .
+orberad plugin check .
 ```
 
 ## Licence

@@ -6,7 +6,7 @@ import itertools
 import threading
 from collections.abc import Callable
 
-from agentctl_core.kernel.clock import Clock, iso
+from orberad.kernel.clock import Clock, iso
 
 from .cache import Cache, Entry
 from .errors import Cancelled, Error

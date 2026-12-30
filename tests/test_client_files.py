@@ -5,14 +5,14 @@ import stat
 
 import pytest
 
-from actl_command_bridge.errors import Error
+from orberad_command_bridge.errors import Error
 
 DATA = bytes(range(256)) * 1000
 
 HANDLER = """
 import hashlib
 
-from actl_command_bridge.testing import FakeError
+from orberad_command_bridge.testing import FakeError
 
 VERBS = {
     "file": {"output": "bytes"},

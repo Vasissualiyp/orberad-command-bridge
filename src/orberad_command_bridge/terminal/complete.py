@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from agentctl_core.kernel import text as texts
+from orberad.kernel import text as texts
 
 from ..client import Client
 from ..errors import Error

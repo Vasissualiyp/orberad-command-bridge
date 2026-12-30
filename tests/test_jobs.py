@@ -2,12 +2,12 @@ import sys
 import time
 
 import pytest
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.web.http import HttpError
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.store import JsonStore
+from orberad.web.http import HttpError
 
-from actl_command_bridge.convstate import Conversations
-from actl_command_bridge.web.jobs import AskJobs
+from orberad_command_bridge.convstate import Conversations
+from orberad_command_bridge.web.jobs import AskJobs
 
 
 @pytest.fixture

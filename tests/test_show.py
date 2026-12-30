@@ -1,8 +1,8 @@
 import io
 import json
 
-from actl_command_bridge.errors import NOT_CONFIGURED_HINT, Error
-from actl_command_bridge.terminal import show
+from orberad_command_bridge.errors import NOT_CONFIGURED_HINT, Error
+from orberad_command_bridge.terminal import show
 
 ANSWER = {
     "ok": True,
@@ -76,7 +76,7 @@ def test_jobs():
 
 def test_errors_by_kind():
     hint = show.explain(Error("not_configured", NOT_CONFIGURED_HINT), "/x/config.toml")
-    assert "/x/config.toml" in hint and "actl command-bridge check" in hint
+    assert "/x/config.toml" in hint and "orberad command-bridge check" in hint
     assert "env must be" in show.explain(Error("not_configured", "env must be a table"))
     assert show.explain(Error("unsupported", "x is not offered")) == (
         "your assistant does not offer this"

@@ -14,8 +14,8 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from agentctl_core.kernel.clock import Clock
-from agentctl_core.kernel.store import ensure_dir
+from orberad.kernel.clock import Clock
+from orberad.kernel.store import ensure_dir
 
 from .errors import Cancelled
 from .verbs import AREA_RE

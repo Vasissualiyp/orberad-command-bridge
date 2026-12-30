@@ -1,4 +1,4 @@
-"""The plugin's sheet in a real browser, on `actl web serve --fixture` with the fake program."""
+"""The plugin's sheet in a real browser, on `orberad web serve --fixture` with the fake program."""
 
 from __future__ import annotations
 
@@ -13,10 +13,10 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
-from agentctl_core.testing import browser, web
-from agentctl_core.testing.plugins import home_with
+from orberad.testing import browser, web
+from orberad.testing.plugins import home_with
 
-from actl_command_bridge.testing import FakeBridge
+from orberad_command_bridge.testing import FakeBridge
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,8 +46,8 @@ def app(isolated, fake_bridge, program, tmp_path) -> Iterator[App]:
         lines = [f"command = {command}" if x.startswith("command = ") else x for x in lines]
         config.write_text("\n".join(lines) + "\n")
     env = {
-        "ACTL_HOME": str(home_with(ROOT, isolated)),  # names this directory in [plugins] paths
-        "ACTL_HOST_NAME": "box1",
+        "ORBERAD_HOME": str(home_with(ROOT, isolated)),  # names this directory in [plugins] paths
+        "ORBERAD_HOST_NAME": "box1",
     }
     server = web.ServerProcess("--fixture", "--seed", "0", env=env)
     served = App(server, fake_bridge)

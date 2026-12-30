@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from actl_command_bridge.errors import Cancelled, Error
-from actl_command_bridge.runner import Process, child_env
-from actl_command_bridge.settings import BridgeConfig, client_info, load
+from orberad_command_bridge.errors import Cancelled, Error
+from orberad_command_bridge.runner import Process, child_env
+from orberad_command_bridge.settings import BridgeConfig, client_info, load
 
 
 def request(verb="ask", **more):
@@ -46,7 +46,7 @@ def test_child_env():
         "PATH": "/bin",
         "HOME": "/h",
         "LC_ALL": "C",
-        "ACTL_HOME": "/a",
+        "ORBERAD_HOME": "/a",
         "SECRET": "s",
         "PASSED": "p",
         "OVER": "base",
@@ -65,7 +65,7 @@ def test_child_env():
 
 def test_client_info():
     found = client_info({"TZ": ":Europe/Paris", "LANG": "pt_BR.UTF-8"}, "0.1.0")
-    assert found == {"name": "agentctl", "version": "0.1.0", "tz": "Europe/Paris", "lang": "pt-BR"}
+    assert found == {"name": "orberad", "version": "0.1.0", "tz": "Europe/Paris", "lang": "pt-BR"}
     for lang in ({}, {"LANG": "C"}, {"LANG": "POSIX"}, {"LANG": "C.UTF-8"}):
         assert client_info(lang, "1")["lang"] == "en"
         assert client_info(lang, "1")["tz"]
@@ -231,7 +231,7 @@ def test_the_deadline_holds_when_a_child_keeps_writing_after_the_exit():
 
 def test_a_group_that_cannot_be_signalled_still_ends_the_call(monkeypatch):
     """As with a prefix that changes the user (sudo): signals to the group are not allowed."""
-    from actl_command_bridge import runner
+    from orberad_command_bridge import runner
 
     def refused(pid, number):
         raise PermissionError(1, "Operation not permitted")

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.clock import iso
+from orberad.kernel.store import JsonStore
 
 PLACES = ("cli", "web")
 _ID_MAX = 200

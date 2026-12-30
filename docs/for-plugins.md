@@ -28,7 +28,7 @@ In `plugin.toml`: `[requires] command-bridge = ">=0.1"` (or under `[optional]`, 
 **Testing without a real program** (contract 13): add your `tests/conftest.py`
 
 ```python
-pytest_plugins = ["agentctl_core.testing.isolation", "actl_command_bridge.testing.pytest_plugin"]
+pytest_plugins = ["orberad.testing.isolation", "orberad_command_bridge.testing.pytest_plugin"]
 ```
 
 with this repository's `src` on `PYTHONPATH`, then give the fake your area as a module (`VERBS` and

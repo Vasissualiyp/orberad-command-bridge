@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from actl_command_bridge.agentctx import CONTEXT_MAX, agent_context, agent_header
+from orberad_command_bridge.agentctx import CONTEXT_MAX, agent_context, agent_header
 
 CARD = {
     "ref": "box1/claude-0a1b2c3d4e5f",

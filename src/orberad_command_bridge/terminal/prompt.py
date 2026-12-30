@@ -6,7 +6,7 @@ import shlex
 import shutil
 import subprocess
 
-from agentctl_core.kernel import selfcmd
+from orberad.kernel import selfcmd
 
 from ..client import Client
 from ..errors import Error
@@ -48,7 +48,7 @@ def ask_interactive(client: Client, header: str = "") -> str | None:
         shown += f" · {error.message}"  # text can still be sent
     if shutil.which("fzf"):
         done = subprocess.run(
-            fzf_argv(shlex.join(selfcmd.actl_argv()), shown),
+            fzf_argv(shlex.join(selfcmd.orberad_argv()), shown),
             stdout=subprocess.PIPE,
             text=True,
             check=False,

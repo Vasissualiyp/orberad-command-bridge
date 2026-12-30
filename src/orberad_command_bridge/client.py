@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from agentctl_core.kernel.clock import Clock, SystemClock, iso
+from orberad.kernel.clock import Clock, SystemClock, iso
 
 from . import __version__, envelope, transfer
 from .audit import AuditLog

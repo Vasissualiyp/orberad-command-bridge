@@ -5,10 +5,10 @@ import tomllib
 
 import pytest
 
-from actl_command_bridge.testing import FAKE_PROGRAM, fake_command
+from orberad_command_bridge.testing import FAKE_PROGRAM, fake_command
 
 MODULE = """
-from actl_command_bridge.testing import FakeError
+from orberad_command_bridge.testing import FakeError
 
 VERBS = {"list": {"ttl": 5}, "add": {"write": True}}
 

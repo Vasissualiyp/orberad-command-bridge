@@ -6,12 +6,12 @@ import tomllib
 from types import SimpleNamespace
 
 import pytest
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.testing.web import InProcessServer, StubBackend
+from orberad.kernel.errors import NotFound
+from orberad.testing.web import InProcessServer, StubBackend
 
-from actl_command_bridge import contributor
-from actl_command_bridge.web import jobs as jobs_module
-from actl_command_bridge.web import routes
+from orberad_command_bridge import contributor
+from orberad_command_bridge.web import jobs as jobs_module
+from orberad_command_bridge.web import routes
 
 REF = "box1/claude-0a1b2c3d4e5f"
 STATUS = "/api/x/command-bridge/status"

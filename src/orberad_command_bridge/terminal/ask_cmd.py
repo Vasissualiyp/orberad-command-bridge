@@ -1,4 +1,4 @@
-"""`actl ask`: a message to the assistant, from any terminal."""
+"""`orberad ask`: a message to the assistant, from any terminal."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import sys
 import time
 from typing import TextIO
 
-from agentctl_core.kernel.errors import NotFound
+from orberad.kernel.errors import NotFound
 
 from .. import agentctx, contrib, settings
 from ..client import Client
@@ -128,7 +128,7 @@ class AskCommand:
         else:
             job = show.line(answer.get("id"))
             target = show.line(args.to)
-            print(f"sent: {job} to {target}; actl ask --status {job} to check", file=out)
+            print(f"sent: {job} to {target}; orberad ask --status {job} to check", file=out)
         return 0
 
     def _ask(self, args, out: TextIO, client: Client, text: str, context: list) -> int:

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.web.http import HttpError, Request
+from orberad.kernel.errors import NotFound
+from orberad.web.http import HttpError, Request
 
 from .. import agentctx, contrib, settings
 from ..errors import NOT_CONFIGURED_HINT

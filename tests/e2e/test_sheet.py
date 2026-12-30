@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
-from agentctl_core.testing import browser
+from orberad.testing import browser
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.e2e
@@ -119,7 +119,7 @@ def test_nothing_when_the_program_has_no_ask(app, open_page):
 @pytest.mark.parametrize("theme", ["light", "dark"])
 @pytest.mark.parametrize("name", ["desktop", "phone"])
 def test_screenshots(app, open_page, tmp_path, name, theme):
-    shots = Path(os.environ.get("ACTL_SHOTS") or tmp_path)
+    shots = Path(os.environ.get("ORBERAD_SHOTS") or tmp_path)
     shots.mkdir(parents=True, exist_ok=True)
     size = browser.PHONE if name == "phone" else browser.DESKTOP
     with open_page(size, theme) as page:

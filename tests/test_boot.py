@@ -1,18 +1,18 @@
 import json
 import tomllib
 
-from agentctl_core import builtin
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.lazy import resolve
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import InProcessServer
+from orberad import builtin
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.lazy import resolve
+from orberad.kernel.paths import Paths
+from orberad.testing.web import InProcessServer
 
-from actl_command_bridge.contrib import audit_path, conversations, register_service
-from actl_command_bridge.settings import SETTINGS_SCHEMA
+from orberad_command_bridge.contrib import audit_path, conversations, register_service
+from orberad_command_bridge.settings import SETTINGS_SCHEMA
 
 SERVICE = "command-bridge.client"
-ENTRY = "actl_command_bridge:contributor"
+ENTRY = "orberad_command_bridge:contributor"
 
 
 class ServiceOnly:
@@ -71,7 +71,7 @@ def test_the_real_entry_boots_without_writing_or_running(fake_bridge):
     fake_bridge.write_config(paths.config_file.parent.parent)
     loaded = config.load(paths)
     contributors = builtin.contributors(
-        config=loaded, env={"ACTL_CONTRIB": ENTRY}, backend="fixture"
+        config=loaded, env={"ORBERAD_CONTRIB": ENTRY}, backend="fixture"
     )
     booted = boot(contributors, paths=paths, config=loaded, surface="cli")
     try:

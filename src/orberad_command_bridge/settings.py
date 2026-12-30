@@ -78,7 +78,7 @@ def _file_only(kind: str, title: str, said: str, default: Any) -> dict[str, Any]
 SETTINGS_SCHEMA: dict[str, Any] = {
     "type": "object",
     "description": "The program is connected in the config file, section "
-    "[plugins.command-bridge]; `actl command-bridge check` shows it in a terminal.",
+    "[plugins.command-bridge]; `orberad command-bridge check` shows it in a terminal.",
     "properties": {
         "allow_agents": _file_only(
             "boolean", "Agents may use it", "Its answers can hold personal data.", False
@@ -178,7 +178,7 @@ def _timeouts(given: Any) -> dict[str, float]:
 
 def client_info(environ: Mapping[str, str], version: str) -> dict[str, str]:
     """The request's `client` object: who calls, and the person's zone and language."""
-    return {"name": "agentctl", "version": version, "tz": _zone(environ), "lang": _lang(environ)}
+    return {"name": "orberad", "version": version, "tz": _zone(environ), "lang": _lang(environ)}
 
 
 def _zone(environ: Mapping[str, str]) -> str:

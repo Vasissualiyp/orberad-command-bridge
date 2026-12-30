@@ -15,7 +15,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import BinaryIO
 
-from agentctl_core.kernel import redact
+from orberad.kernel import redact
 
 from .errors import Cancelled, Error
 from .settings import BridgeConfig

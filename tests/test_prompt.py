@@ -4,11 +4,11 @@ import shlex
 
 import pytest
 
-from actl_command_bridge.terminal import prompt
+from orberad_command_bridge.terminal import prompt
 
 
 def test_fzf_argv():
-    assert prompt.fzf_argv("/bin/py -m actl", "header") == [
+    assert prompt.fzf_argv("/bin/py -m orberad", "header") == [
         "fzf",
         "--ansi",
         "--disabled",
@@ -20,9 +20,9 @@ def test_fzf_argv():
         "--info=hidden",
         "--header=header",
         "--bind",
-        "start:reload(/bin/py -m actl command-bridge complete-lines -- '')",
+        "start:reload(/bin/py -m orberad command-bridge complete-lines -- '')",
         "--bind",
-        "change:reload(/bin/py -m actl command-bridge complete-lines -- {q})",
+        "change:reload(/bin/py -m orberad command-bridge complete-lines -- {q})",
         "--bind",
         "tab:transform-query(printf %s {1})",
     ]

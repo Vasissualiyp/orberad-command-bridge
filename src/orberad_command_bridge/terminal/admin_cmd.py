@@ -1,4 +1,4 @@
-"""`actl command-bridge`: check the connection, one raw call, forget what was kept."""
+"""`orberad command-bridge`: check the connection, one raw call, forget what was kept."""
 
 from __future__ import annotations
 

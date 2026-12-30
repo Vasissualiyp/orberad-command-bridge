@@ -1,4 +1,4 @@
-"""The line of `actl doctor`: is the connected program in order?"""
+"""The line of `orberad doctor`: is the connected program in order?"""
 
 from __future__ import annotations
 

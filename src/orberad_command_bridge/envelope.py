@@ -8,7 +8,7 @@ import os
 import re
 from typing import Any
 
-from agentctl_core.kernel import text
+from orberad.kernel import text
 
 from .errors import EXIT_KIND, PROGRAM_KINDS, Error
 from .verbs import AREA_RE, CONTRACT_VERBS, check_verb
@@ -66,7 +66,7 @@ def check_describe(answer: dict) -> dict:
         contract = "1.0"
     if not (isinstance(contract, str) and _CONTRACT.fullmatch(contract)):
         spoken = text.one_line(answer.get("contract"), 20) or "unknown"
-        raise Error("unavailable", f"speaks contract {spoken}, this agentctl speaks 1")
+        raise Error("unavailable", f"speaks contract {spoken}, this Orberad speaks 1")
     verbs = answer.get("verbs")
     if not isinstance(verbs, dict):
         raise Error("unavailable", "describe has no verbs")

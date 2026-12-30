@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel import redact, text
+from orberad.kernel import redact, text
 
 KINDS: tuple[str, ...] = (
     "upstream",

@@ -3,16 +3,16 @@ import threading
 import time
 
 import pytest
-from agentctl_core.kernel.clock import FakeClock
+from orberad.kernel.clock import FakeClock
 
-from actl_command_bridge.audit import AuditLog
-from actl_command_bridge.client import Client
-from actl_command_bridge.errors import Cancelled, Error
+from orberad_command_bridge.audit import AuditLog
+from orberad_command_bridge.client import Client
+from orberad_command_bridge.errors import Cancelled, Error
 
 HANDLER = """
 import time
 
-from actl_command_bridge.testing import FakeError
+from orberad_command_bridge.testing import FakeError
 
 VERBS = {
     "list": {"ttl": 60},
@@ -83,7 +83,7 @@ def test_the_request(bridge, client):
     assert request["v"] == 1 and request["write"] is True and request["verb"] == "tasks.add"
     assert len(request["id"]) == 16 and request["deadline_s"] == 2
     assert set(request["client"]) == {"name", "version", "tz", "lang"}
-    assert request["client"]["name"] == "agentctl" and request["client"]["version"] == "0.1.0"
+    assert request["client"]["name"] == "orberad" and request["client"]["version"] == "0.1.0"
     assert "stream" not in request and "bytes" not in request
     assert runs(bridge)[-1]["argv_extra"] == []
     client.call("tasks.list")
@@ -237,7 +237,7 @@ def test_a_write_during_a_read_wins(bridge):
 
 
 def test_a_write_of_another_process_during_a_read_wins(bridge):
-    """The web server reads while `actl command-bridge call --write` runs in a terminal."""
+    """The web server reads while `orberad command-bridge call --write` runs in a terminal."""
     bridge.mode("tasks.list", "slow:0.8")
     server, terminal = bridge.client(), bridge.client()
     server.describe()

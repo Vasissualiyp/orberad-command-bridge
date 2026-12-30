@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from actl_command_bridge.testing import FakeBridge
+from orberad_command_bridge.testing import FakeBridge
 
 
 @pytest.fixture

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel.contrib import CliCommand, DoctorCheck
+from orberad.kernel.contrib import CliCommand, DoctorCheck
 
 from .doctor import ProgramCheck
 
-_PACKAGE = "actl_command_bridge.terminal"
+_PACKAGE = "orberad_command_bridge.terminal"
 
 
 def register_terminal(api: Any) -> None:
