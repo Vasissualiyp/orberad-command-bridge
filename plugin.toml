@@ -1,0 +1,39 @@
+manifest = 1
+id = "command-bridge"
+name = "Command bridge"
+version = "0.1.0"
+description = "Reach an external assistant program through a documented JSON contract."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.12,<2"
+
+[optional]
+
+[python]
+dependencies = []
+
+[system]
+commands = [
+  { name = "fzf", reason = "interactive prompt with completion for actl ask; a plain prompt is used without it", optional = true, check = ["fzf", "--version"] },
+  { name = "less", reason = "pages long answers in the terminal", optional = true },
+]
+services = [
+  { name = "an assistant program that speaks docs/contract.md", reason = "everything this plugin does goes through it", optional = true, setting = "command" },
+]
+
+[uses]
+# The plugin opens no connection itself; the program you configure may (for example through ssh).
+network = []
+files = [
+  "<cache>/plugins/command-bridge (answer cache, 0600)",
+  "<state>/plugins/command-bridge (remembered conversation ids, audit log)",
+]
+programs = [
+  "the command you set in [plugins.command-bridge] command, started once per call with one verb argument",
+  "fzf (optional)",
+  "less (optional)",
+]
+
+[entry]
+python = "actl_command_bridge:contributor"
