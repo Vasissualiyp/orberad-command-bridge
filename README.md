@@ -1,5 +1,7 @@
 # orberad-command-bridge
 
+<img src="docs/orberad.svg" align="right" width="72" alt="The logo of Orberad">
+
 Connect one assistant program of your own to Orberad and ask it things from the terminal and the web. A
 plugin of [Orberad](https://github.com/Vasissualiyp/orberad).
 
