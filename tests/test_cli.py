@@ -208,6 +208,10 @@ def test_raw_calls_and_files(orberad, bridge, tmp_path):
     assert done.stdout == "\x00payload" and '"bytes": 8' in done.stderr
     orberad("command-bridge", "call", "tasks.upload", "--write", "--upload", str(target))
     assert bridge.calls()[-1]["upload_bytes"] == 8
+    log = Path(os.environ["ORBERAD_HOME"]) / "state" / "plugins" / "command-bridge" / "audit.jsonl"
+    lines = [json.loads(line) for line in log.read_text().splitlines()]
+    callers = {(x["verb"], x["caller"]) for x in lines if x["verb"] != "describe"}
+    assert callers == {(f"tasks.{name}", "cli") for name in ("list", "file", "upload")}
     assert orberad.json("command-bridge", "call", "tasks.list", "[1]", code=2)["code"] == "usage"
     assert orberad.json("command-bridge", "call", "tasks.none", code=3)["code"] == "unsupported"
 

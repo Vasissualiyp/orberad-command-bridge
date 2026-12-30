@@ -36,7 +36,7 @@ def test_the_service(fake_bridge):
     settings = tomllib.loads(fake_bridge.config_toml())
     with InProcessServer([ServiceOnly()], settings=settings) as server:
         client = server.booted.services.require(SERVICE, ">=1,<2")
-        assert server.booted.services.version(SERVICE) == "1.0"
+        assert server.booted.services.version(SERVICE) == "1.1"
         assert client.call("ask", {"text": "hello"})["reply"] == "echo: hello"
         assert client._cfg.command == tuple(fake_bridge.command)
         assert client._cfg.max_procs == 2

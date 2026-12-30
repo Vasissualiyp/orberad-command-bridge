@@ -127,10 +127,16 @@ def _call(args: argparse.Namespace, out: TextIO, client: Client, cfg: BridgeConf
             out=sink,
             max_bytes=cfg.max_download_mb * _MIB,
             timeout=args.timeout,
+            context_source="cli",
         )
     elif args.upload:
         answer = client.push(
-            args.verb, params, Path(args.upload), write=args.write, timeout=args.timeout
+            args.verb,
+            params,
+            Path(args.upload),
+            write=args.write,
+            timeout=args.timeout,
+            context_source="cli",
         )
     else:
         answer = client.call(

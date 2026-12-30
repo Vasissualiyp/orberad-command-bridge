@@ -72,7 +72,7 @@ The first line of stdin, UTF-8 JSON, terminated by `\n`:
 | `deadline_s` | float  | seconds after which Orberad will end the process; a program SHOULD give up a little earlier and answer with an error                                                                             |
 | `client`     | object | who calls: `name`, `version`, `tz` (IANA zone of the person), `lang` (BCP 47)                                                                                                                    |
 
-`client.name` is `orberad`; `client.version` is the version of the command-bridge plugin (for example `0.1.0`).
+`client.name` is `orberad`; `client.version` is the version of the command-bridge plugin (for example `0.2.0`).
 `client.tz` is `TZ`, else the zone behind `/etc/localtime`, else `UTC`. `client.lang` is `LANG` before the `.`, with
 `_` written `-`; it is `en` when `LANG` is `C`, `POSIX` or unset.
 
@@ -278,11 +278,16 @@ Request `params`: `{}`. Answer:
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `contract`   | `"MAJOR.MINOR"` of this document the program implements; the major MUST be `1`                                                                                                                                                                   |
 | `program`    | name and version, shown in `orberad command-bridge check`                                                                                                                                                                                        |
-| `verbs`      | every verb offered, `describe` itself optional. Per verb, all optional: `write` (it changes something, 9.3), `stream` (5), `output: "bytes"` / `input: "bytes"` (6), `ttl` (seconds a caller may cache its answer, a hint), `summary` (one line) |
+| `verbs`      | every verb offered, `describe` itself optional. Per verb, all optional: `write` (it changes something, 9.3), `stream` (5), `output: "bytes"` / `input: "bytes"` (6), `ttl` (seconds a caller may cache its answer, a hint), `summary` (one line). Other switches are an area's own, see below |
 | `areas`      | area name → version of that area's shapes (9.1), as documented by the plugin that owns the area                                                                                                                                                  |
-| `completion` | what the interactive prompt completes without calling the program (8.3)                                                                                                                                                                          |
+| `completion` | what the interactive prompt completes without calling the program (8.3); dropped when nested deeper than 8 levels                                                                                                                                                                          |
 | `targets`    | where `submit` can hand work over (8.4)                                                                                                                                                                                                          |
 | `limits`     | optional hints: `ask_s` (a time-out the program prefers for `ask`, used when it is below the configured one)                                                                                                                                     |
+
+A verb's entry may also carry switches that belong to its area (for example `"original": true` on a file verb, when
+the area's plugin documents it). Orberad keeps such a key for the plugin when the value is `true` or `false` and the
+name matches `[a-z_]{1,40}`: at most 16 per verb, the first ones in the entry. Anything else is dropped. The keys of
+the table above keep their own meaning and are not switches.
 
 Orberad calls `describe` once and caches the answer (10 minutes after success, 1 minute after a failure; the owner can
 refresh it). `describe` MUST be fast (well under a second) and MUST NOT need the network if it can avoid it.
@@ -516,9 +521,9 @@ sys.exit(0 if answer["ok"] else 7)
 
 ---
 
-## 12. For plugin authors: the service `command-bridge.client` 1.0
+## 12. For plugin authors: the service `command-bridge.client` 1.1
 
-Plugins never start the program themselves. The command-bridge plugin provides one service, version `1.0`, which runs
+Plugins never start the program themselves. The command-bridge plugin provides one service, version `1.1`, which runs
 every call, caches, limits and audits.
 
 ### 12.1 Declaring the dependency
@@ -539,7 +544,7 @@ class Contributor:
         self.bridge = booted.services.require("command-bridge.client", ">=1,<2")
 ```
 
-and in `plugin.toml`: `[requires] command-bridge = ">=0.1"`. A plugin that only uses it when present puts
+and in `plugin.toml`: `[requires] command-bridge = ">=0.1"` (`">=0.2"` when it needs service 1.1). A plugin that only uses it when present puts
 `"command-bridge"` in `optional` (and `[optional]` of `plugin.toml`) and uses
 `booted.services.get("command-bridge.client", ">=1,<2")`, which is `None` when the plugin is absent or disabled.
 (`services.get` and `require` work only after boot, hence `on_ready`.)
@@ -596,11 +601,12 @@ class Client:
                context_source: str = "") -> Iterator[dict]: ...
 
     def fetch(self, verb: str, params: dict | None, *, out: BinaryIO | Path, max_bytes: int,
-              timeout: float | None = None, cancel: threading.Event | None = None) -> dict: ...
+              timeout: float | None = None, cancel: threading.Event | None = None,
+              context_source: str = "") -> dict: ...
 
     def push(self, verb: str, params: dict | None, path: Path, *, write: bool = True,
              invalidate: Sequence[str] = (), timeout: float | None = None,
-             cancel: threading.Event | None = None) -> dict: ...
+             cancel: threading.Event | None = None, context_source: str = "") -> dict: ...
 
     def invalidate(self, area: str | None = None) -> None: ...
     def cached(self, prefix: str) -> list[tuple[str, dict]]: ...
@@ -641,14 +647,15 @@ event dict as it arrives, then the envelope as the last item (the only item with
 (after the events seen so far). Closing the iterator early (`close()`, `break` out of a `for`) ends the process
 group. A verb not marked `stream` in `describe` is run normally and yields only its envelope. Never cached.
 
-**`fetch(verb, params, *, out, max_bytes, timeout=None, cancel=None) -> dict`**: a download (section 6). Writes the bytes
+**`fetch(verb, params, *, out, max_bytes, timeout=None, cancel=None, context_source="") -> dict`**: a download (section 6). Writes the bytes
 to `out` (an open binary file, or a path written as a 0600 file through a temporary name and renamed only on
 success) and returns the envelope (`bytes`, `name`, `mime`, ...). A declared `bytes` above `max_bytes` raises
-`Error("upstream", "file too large")` without reading the bytes. `sha256`, when sent, is checked.
+`Error("upstream", "file too large")` without reading the bytes. `sha256`, when sent, is checked. `context_source` as in
+`call` (from service 1.1).
 
-**`push(verb, params, path, *, write=True, invalidate=(), timeout=None, cancel=None) -> dict`**: an upload. Reads
+**`push(verb, params, path, *, write=True, invalidate=(), timeout=None, cancel=None, context_source="") -> dict`**: an upload. Reads
 `path` (a local file of the caller), sends its size as `bytes` and its content after the request line; `params`
-SHOULD hold `name` and `mime`. Cache handling as `call(write=True)`.
+SHOULD hold `name` and `mime`. Cache handling as `call(write=True)`. `context_source` as in `call` (from service 1.1).
 
 **`invalidate(area=None)`**: drops the cached answers of one area (`""` for contract verbs), or of all areas.
 

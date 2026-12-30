@@ -161,7 +161,7 @@ configuration.
 
 ## For other plugins
 
-The service `command-bridge.client`, version 1.0: [docs/for-plugins.md](docs/for-plugins.md). Never start the
+The service `command-bridge.client`, version 1.1: [docs/for-plugins.md](docs/for-plugins.md). Never start the
 program yourself.
 
 ## Development

@@ -1,6 +1,6 @@
 # For other plugins
 
-The service `command-bridge.client`, version 1.0. Never start the program yourself.
+The service `command-bridge.client`, version 1.1. Never start the program yourself.
 
 ```python
 class Contributor:
@@ -16,7 +16,8 @@ class Contributor:
 ```
 
 In `plugin.toml`: `[requires] command-bridge = ">=0.1"` (or under `[optional]`, with `services.get`, which answers
-`None` without this plugin).
+`None` without this plugin). If you read a verb's own switches from `describe()` or pass `context_source` to
+`fetch` or `push`, ask for service `">=1.1,<2"` and `command-bridge = ">=0.2"`.
 
 - The interface is in [section 12 of the contract](contract.md#12-for-plugin-authors-the-service-command-bridgeclient).
 - When nothing is configured, hide what depends on the bridge; never show an error banner for `not_configured` or

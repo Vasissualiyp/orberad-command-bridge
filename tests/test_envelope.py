@@ -1,3 +1,6 @@
+import copy
+import json
+
 import pytest
 
 from orberad_command_bridge import envelope
@@ -133,3 +136,54 @@ def test_describe_without_verbs():
     with pytest.raises(Error) as found:
         envelope.check_describe({"contract": "1.0"})
     assert found.value.kind == "unavailable"
+
+
+def described(verbs):
+    return envelope.check_describe({"contract": "1.0", "verbs": verbs})["verbs"]
+
+
+def test_an_areas_own_switches_are_kept():
+    found = described({"docs.file": {"output": "bytes", "original": True, "page_range": False}})
+    assert found["docs.file"]["original"] is True and found["docs.file"]["page_range"] is False
+    # an answer that was shaped once (the cache on disk) keeps them
+    assert described(found) == found
+
+
+def test_hostile_switches_are_dropped():
+    bad = ["Original", "a1", "a-b", "a b", "a.b", "", "x" * 41, "original\n", "é"]
+    entry = dict.fromkeys(bad, True) | {"one": 1, "text": "true", "no": None, "obj": {}, "arr": []}
+    found = described({"docs.file": entry | {"x" * 40: True}})["docs.file"]
+    assert set(found) == set(described({"docs.file": {}})["docs.file"]) | {"x" * 40}
+
+
+def test_a_switch_never_replaces_a_known_key():
+    known = ("write", "stream", "output", "input", "ttl", "summary")
+    found = described({"ask": dict.fromkeys(known, True), "docs.file": dict.fromkeys(known, False)})
+    # the contract's own verbs are never writes; the others keep what they are read as
+    assert found["ask"] == {
+        "write": False,
+        "stream": True,
+        "output": None,
+        "input": None,
+        "ttl": None,
+        "summary": "",
+    }
+    assert found["docs.file"]["ttl"] is None and found["docs.file"]["summary"] == ""
+
+
+def test_at_most_sixteen_switches_per_verb():
+    names = [f"flag_{chr(97 + n)}" for n in range(20)]
+    entry = {"write": True} | dict.fromkeys(names, True)
+    found = described({"docs.file": entry, "docs.list": {"other": True}})
+    assert [key for key in found["docs.file"] if key.startswith("flag_")] == names[:16]
+    assert found["docs.file"]["write"] is True and found["docs.list"]["other"] is True
+
+
+def test_a_deeply_nested_completion_is_left_out():
+    nested = json.loads('{"a":' * 500 + "1" + "}" * 500)
+    found = envelope.check_describe({"contract": "1.0", "verbs": {}, "completion": nested})
+    assert found["completion"] == {"commands": [], "lists": {}}
+    assert copy.deepcopy(found) == found
+    usual = {"commands": ["tasks.list"], "lists": {"tasks": ["one"]}}
+    found = envelope.check_describe({"contract": "1.0", "verbs": {}, "completion": usual})
+    assert found["completion"] == usual

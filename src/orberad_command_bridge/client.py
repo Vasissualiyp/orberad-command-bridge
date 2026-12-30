@@ -257,6 +257,7 @@ class Client:
         max_bytes: int,
         timeout: float | None = None,
         cancel: threading.Event | None = None,
+        context_source: str = "",
     ) -> dict:
         params = self._check(verb, params)
         entry = self._offered(verb)
@@ -270,6 +271,7 @@ class Client:
             limit=sessions.limit("file", timeout),
             write=entry["write"],
             cancel=cancel,
+            caller=context_source,
         ) as process:
             answer = transfer.download(process, out, limit, sessions.conclude)
         drop_named(self._cache, answer)
@@ -285,6 +287,7 @@ class Client:
         invalidate: Sequence[str] = (),
         timeout: float | None = None,
         cancel: threading.Event | None = None,
+        context_source: str = "",
     ) -> dict:
         params = self._check(verb, params)
         entry = self._offered(verb)
@@ -304,6 +307,7 @@ class Client:
                 extra={"bytes": size},
                 upload=path,
                 cancel=cancel,
+                caller=context_source,
             ) as process:
                 return sessions.exchange(process)
 

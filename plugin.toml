@@ -1,7 +1,7 @@
 manifest = 1
 id = "command-bridge"
 name = "Command bridge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reach an external assistant program through a documented JSON contract."
 license = "AGPL-3.0-or-later"
 

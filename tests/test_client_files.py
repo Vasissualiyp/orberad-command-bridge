@@ -15,7 +15,7 @@ import hashlib
 from orberad_command_bridge.testing import FakeError
 
 VERBS = {
-    "file": {"output": "bytes"},
+    "file": {"output": "bytes", "original": True},
     "upload": {"write": True, "input": "bytes"},
     "list": {},
 }
@@ -178,3 +178,31 @@ def test_upload_refused_without_a_process(bridge, tmp_path):
     refused("usage", client.push, "docs.upload", {}, tmp_path / "nothing")
     refused("usage", client.push, "docs.upload", {}, tmp_path)
     assert len(bridge.calls()) == 1
+
+
+def test_an_areas_switch_reaches_the_caller_also_from_the_disk_cache(client, bridge):
+    assert client.describe()["verbs"]["docs.file"]["original"] is True
+    later = bridge.client()  # another process: it reads what the first one left on disk
+    assert later.describe()["verbs"]["docs.file"]["original"] is True
+    assert [c["verb"] for c in bridge.calls()].count("describe") == 1
+
+
+def audited(bridge, verb):
+    lines = (bridge.root / "audit.jsonl").read_text().splitlines()
+    [line] = [x for x in map(json.loads, lines) if x["verb"] == verb]
+    return line
+
+
+def test_fetch_names_its_caller_in_the_audit_log(client, bridge):
+    client.fetch("docs.file", {}, out=io.BytesIO(), max_bytes=10**7, context_source="documents")
+    line = audited(bridge, "docs.file")
+    assert line["caller"] == "documents" and line["outcome"] == "ok"
+
+
+def test_push_names_its_caller_in_the_audit_log(client, bridge, tmp_path):
+    (tmp_path / "f").write_bytes(b"x")
+    # what looks like a caller in the parameters is the program's business, not the log's
+    params = {"sha256": hashlib.sha256(b"x").hexdigest(), "context_source": "forged"}
+    client.push("docs.upload", params, tmp_path / "f", context_source="documents")
+    line = audited(bridge, "docs.upload")
+    assert line["caller"] == "documents" and line["outcome"] == "ok"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import os
@@ -14,6 +15,9 @@ from .errors import EXIT_KIND, PROGRAM_KINDS, Error
 from .verbs import AREA_RE, CONTRACT_VERBS, check_verb
 
 _CONTRACT = re.compile(r"1\.\d+")
+_VERB_KEYS = frozenset({"write", "stream", "output", "input", "ttl", "summary"})
+_FLAG = re.compile(r"[a-z_]{1,40}")
+_MAX_FLAGS = 16
 
 
 def parse_object(line: bytes) -> dict | None:
@@ -81,10 +85,21 @@ def check_describe(answer: dict) -> dict:
         "program": {key: _string(program.get(key)) for key in ("name", "version")},
         "verbs": _verbs(verbs),
         "areas": _areas(answer.get("areas")),
-        "completion": completion if isinstance(completion, dict) else {"commands": [], "lists": {}},
+        "completion": completion
+        if isinstance(completion, dict) and _flat(completion)
+        else {"commands": [], "lists": {}},
         "targets": _targets(answer.get("targets")),
         "limits": {"ask_s": _seconds(limits.get("ask_s") if isinstance(limits, dict) else None)},
     }
+
+
+def _flat(value: Any, levels: int = 8) -> bool:
+    """Whether nothing is nested deeper than that: every answer of `describe` is copied, and a
+    copy of something very deep fails."""
+    if not isinstance(value, (dict, list)):
+        return True
+    inner = value.values() if isinstance(value, dict) else value
+    return levels > 0 and all(_flat(item, levels - 1) for item in inner)
 
 
 def _string(value: Any) -> str:
@@ -108,8 +123,19 @@ def _verbs(given: dict) -> dict[str, dict]:
     return out
 
 
+def _flags(entry: dict) -> dict[str, bool]:
+    """The verb's other switches (contract 8.1): what an area says about its own verbs."""
+    found = (
+        (key, value)
+        for key, value in entry.items()
+        if key not in _VERB_KEYS and type(value) is bool and _FLAG.fullmatch(key)
+    )
+    return dict(itertools.islice(found, _MAX_FLAGS))
+
+
 def _verb(verb: str, entry: dict) -> dict:
     return {
+        **_flags(entry),
         # The contract's own verbs are never writes.
         "write": entry.get("write") is True and verb not in CONTRACT_VERBS,
         "stream": entry.get("stream") is True,

@@ -13,7 +13,7 @@ from .convstate import Conversations
 from .settings import SETTINGS_SCHEMA, load
 
 SERVICE = "command-bridge.client"
-SERVICE_VERSION = "1.0"
+SERVICE_VERSION = "1.1"
 
 _conversations: Conversations | None = None
 _audit_path: Path | None = None
